@@ -1,7 +1,12 @@
-import express from 'express';
+import express from "express";
+import { seasonsRouter } from "./features/seasons/seasons.routes.ts";
 
 export const app = express();
 
-app.get('/api/health', (_request, response) => {
-  response.json({ status: 'ok' });
+// Health check endpoint to verify that the API is running
+app.get("/api/health", (_request, response) => {
+  response.json({ status: "ok" });
 });
+
+// Mount the seasons router at the /api/v1/seasons path
+app.use("/api/v1/seasons", seasonsRouter);
