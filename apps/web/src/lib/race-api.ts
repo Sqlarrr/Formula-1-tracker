@@ -12,6 +12,11 @@ export type CalendarRace = {
   };
 };
 
+export type SeasonIndex = {
+  defaultSeason: number;
+  seasons: number[];
+};
+
 export type SeasonCalendar = {
   season: number;
   races: CalendarRace[];

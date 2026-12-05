@@ -3,9 +3,20 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react
 import { RacePage } from "./features/races/RacePage";
 import { CalendarPage } from "./features/seasons/CalendarPage";
 
-const calendarPath = "/calendar/2026";
+import type { SeasonIndex } from "./lib/race-api";
+import { useApiResource } from "./lib/use-api-resource";
 
 export function App() {
+  const seasonIndex = useApiResource<SeasonIndex>("/api/v1/seasons");
+  const { result, retry } = seasonIndex;
+  const calendarYear = result.status === "success"
+    ? result.data.defaultSeason
+    : new Date().getUTCFullYear();
+  const calendarPath = "/calendar/" + calendarYear;
+  const start = result.status === "loading"
+    ? <p role="status" className="text-muted">Loading seasons…</p>
+    : <Navigate to={calendarPath} replace />;
+
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -26,9 +37,14 @@ export function App() {
 
       <main className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
         <Routes>
-          <Route path="/" element={<Navigate to={calendarPath} replace />} />
-          <Route path="/calendar" element={<Navigate to={calendarPath} replace />} />
-          <Route path="/calendar/:year" element={<CalendarPage />} />
+          <Route path="/" element={start} />
+          <Route path="/calendar" element={start} />
+          <Route path="/calendar/:year" element={
+            <CalendarPage
+              seasons={result.status === "success" ? result.data.seasons : undefined}
+              onRetrySeasons={result.status === "error" ? retry : undefined}
+            />
+          } />
           <Route path="/races/:year/:round" element={<RacePage />} />
           <Route path="*" element={
             <section className="space-y-4">

@@ -1,17 +1,45 @@
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { RequestError } from "../../components/RequestError";
 import { formatRaceDate, type SeasonCalendar } from "../../lib/race-api";
 import { useApiResource } from "../../lib/use-api-resource";
 
-export function CalendarPage() {
-  const { year = "2026" } = useParams();
+type Props = {
+  seasons?: number[];
+  onRetrySeasons?: () => void;
+};
+
+export function CalendarPage({ seasons, onRetrySeasons }: Props) {
+  const { year = "" } = useParams();
+  const navigate = useNavigate();
+  const listedYear = seasons?.some((season) => String(season) === year) ?? false;
   const { result, retry } = useApiResource<SeasonCalendar>(`/api/v1/seasons/${encodeURIComponent(year)}/races`);
 
   return (
     <>
-      <header className="border-l-4 border-coral pl-5 sm:pl-7">
-        <p className="font-mono text-sm font-semibold uppercase tracking-widest text-coral">{year} season</p>
-        <h1 className="mt-3 text-5xl font-black tracking-tight sm:text-7xl">Race calendar</h1>
+      <header className="flex flex-wrap items-end justify-between gap-5 border-l-4 border-coral pl-5 sm:pl-7">
+        <div>
+          <p className="font-mono text-sm font-semibold uppercase tracking-widest text-coral">{year} season</p>
+          <h1 className="mt-3 text-5xl font-black tracking-tight sm:text-7xl">Race calendar</h1>
+        </div>
+        {seasons && (
+          <div className="grid gap-1.5 text-sm font-semibold text-muted">
+            <label htmlFor="calendar-season">Season</label>
+            <select
+              id="calendar-season"
+              value={listedYear ? year : ""}
+              onChange={(event) => void navigate("/calendar/" + event.target.value)}
+              className="min-h-11 min-w-32 rounded-md border border-divider bg-panel px-3 text-cream"
+            >
+              {!listedYear && <option value="" disabled>Choose a season</option>}
+              {seasons.map((season) => <option key={season} value={season}>{season}</option>)}
+            </select>
+          </div>
+        )}
+        {onRetrySeasons && (
+          <button type="button" onClick={onRetrySeasons} className="min-h-11 text-sm font-semibold text-coral hover:underline">
+            Retry loading seasons
+          </button>
+        )}
       </header>
 
       <section aria-label="Season rounds" className="mt-9 sm:mt-12">
