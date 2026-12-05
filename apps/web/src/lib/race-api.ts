@@ -33,6 +33,8 @@ export type SeasonCalendar = {
 export type RaceDetail = {
   race: CalendarRace;
   results: {
+    gapToLeader: number | string | null;
+    intervalAheadSeconds: number | null;
     position: number;
     positionText: string;
     gridPosition: number | null;

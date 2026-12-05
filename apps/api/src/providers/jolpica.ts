@@ -167,6 +167,7 @@ export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
 }
 
 type JolpicaResult = {
+  Time?: { millis?: string | null } | null;
   position: string;
   positionText: string;
   grid?: string | null;
@@ -182,6 +183,8 @@ type JolpicaResult = {
 };
 
 export type RaceResult = {
+  gapToLeader: number | string | null;
+  intervalAheadSeconds: number | null;
   position: number;
   positionText: string;
   gridPosition: number | null;
@@ -192,6 +195,20 @@ export type RaceResult = {
   driverName: string;
   teamName: string | null;
 };
+
+function elapsedMillis(result: JolpicaResult) {
+  const value = Number(result.Time?.millis);
+  return Number.isSafeInteger(value) && value > 0 ? value : null;
+}
+
+function intervalBetween(result: JolpicaResult, ahead: JolpicaResult | undefined) {
+  if (!ahead || !/^\d+$/.test(result.positionText) || !/^\d+$/.test(ahead.positionText)) return null;
+  if (!result.laps || result.laps !== ahead.laps) return null;
+  const current = elapsedMillis(result);
+  const previous = elapsedMillis(ahead);
+  if (current === null || previous === null || current < previous) return null;
+  return (current - previous) / 1000;
+}
 
 export async function getRaceResults(
   year: number,
@@ -209,10 +226,20 @@ export async function getRaceResults(
     throw new Error("Jolpica returned an invalid race classification");
   }
 
-  return race.Results.map((result) => {
+  const leader = race.Results.find((result) => result.positionText === "1");
+
+  return race.Results.map((result, index, results) => {
     const grid = Number(result.grid);
+    const lapsDown = Number(leader?.laps) - Number(result.laps);
+    const isLapped = /^(Lapped|\+\d+ Laps?)$/i.test(result.status ?? "");
+    let gapToLeader: RaceResult["gapToLeader"] = intervalBetween(result, leader);
+    if (isLapped && result.laps && lapsDown > 0) {
+      gapToLeader = "+" + lapsDown + (lapsDown === 1 ? " lap" : " laps");
+    }
 
     return {
+      gapToLeader,
+      intervalAheadSeconds: intervalBetween(result, results[index - 1]),
       position: Number(result.position),
       positionText: result.positionText,
       gridPosition: grid > 0 ? grid : null,
