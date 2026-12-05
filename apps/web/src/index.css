@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #11171b;
+  --color-cream: #f6f2e9;
+  --color-coral: #ff836e;
+}
+
+@layer base {
+  body {
+    @apply bg-graphite text-cream;
+  }
+}

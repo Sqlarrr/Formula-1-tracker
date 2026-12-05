@@ -23,9 +23,9 @@ A route or scheduled job calls the relevant feature service. Provider failures a
 
 Use season and round for shareable race URLs. Keep OpenF1 session keys and circuit asset IDs as provider-specific identifiers. When a dataset is unavailable, expose that separately from the valid race and its results.
 
-## Proposed source layout
+## Source layout
 
-Keep documentation beside the implementation. Add folders as their features are built.
+The npm workspaces contain the starter apps and track the feature and infrastructure folders. Add implementations as each milestone is built.
 
 ```text
 apps/

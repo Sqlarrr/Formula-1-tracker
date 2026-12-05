@@ -6,7 +6,26 @@ Home opens to the current season. Fans can check the next session, the latest re
 
 ## Project status
 
-The app is in planning and design. These documents describe the agreed direction and the acceptance checks for implementation. The starting milestone is opening a completed 2026 Grand Prix from the Calendar and seeing its results and circuit map.
+The React and Express starter apps are ready to run. The first feature milestone is opening a completed 2026 Grand Prix from the Calendar and seeing its results and circuit map.
+
+## Getting started
+
+Use Node.js 22.18 or newer on the 22.x release line, or Node.js 24 and newer.
+
+```sh
+npm ci
+```
+
+Run each app in its own terminal from the repository root.
+
+```sh
+npm run dev:api
+npm run dev:web
+```
+
+Open [the frontend](http://localhost:5173). Its development server proxies API requests to Express on port 3001. Use the [health endpoint](http://localhost:5173/api/health) to check the connection.
+
+Run `npm run typecheck` or `npm run build` from the repository root to check both workspaces.
 
 ## Documentation
 
