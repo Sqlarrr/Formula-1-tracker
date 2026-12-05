@@ -1,4 +1,5 @@
 export type RaceSession = {
+  id: string;
   name: string;
   date: string;
   timeUtc: string | null;

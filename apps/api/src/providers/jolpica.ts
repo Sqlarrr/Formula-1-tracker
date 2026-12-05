@@ -38,7 +38,8 @@ type JolpicaRacesResponse<TRace> = {
   };
 };
 
-type RaceSession = {
+export type RaceSession = {
+  id: WeekendSessionId;
   name: string;
   date: string;
   timeUtc: string | null;
@@ -121,21 +122,23 @@ export async function getAvailableSeasons(): Promise<number[]> {
 }
 
 const weekendSessions = [
-  ["FirstPractice", "Practice 1"],
-  ["SecondPractice", "Practice 2"],
-  ["ThirdPractice", "Practice 3"],
-  ["SprintShootout", "Sprint Shootout"],
-  ["SprintQualifying", "Sprint Qualifying"],
-  ["Sprint", "Sprint"],
-  ["Qualifying", "Qualifying"],
+  ["FirstPractice", "Practice 1", "practice-1"],
+  ["SecondPractice", "Practice 2", "practice-2"],
+  ["ThirdPractice", "Practice 3", "practice-3"],
+  ["SprintShootout", "Sprint Shootout", "sprint-shootout"],
+  ["SprintQualifying", "Sprint Qualifying", "sprint-qualifying"],
+  ["Sprint", "Sprint", "sprint"],
+  ["Qualifying", "Qualifying", "qualifying"],
 ] as const;
 
+export type WeekendSessionId = typeof weekendSessions[number][2] | "race";
+
 function getWeekendSessions(race: JolpicaRace): RaceSession[] {
-  const sessions = weekendSessions.flatMap(([key, name]) => {
+  const sessions = weekendSessions.flatMap(([key, name, id]) => {
     const session = race[key];
-    return session?.date ? [{ name, date: session.date, timeUtc: session.time ?? null }] : [];
+    return session?.date ? [{ id, name, date: session.date, timeUtc: session.time ?? null }] : [];
   });
-  const main: RaceSession = { name: "Race", date: race.date, timeUtc: race.time ?? null };
+  const main: RaceSession = { id: "race", name: "Race", date: race.date, timeUtc: race.time ?? null };
 
   return [...sessions, main].sort((left, right) => (
     left.date.localeCompare(right.date) ||
