@@ -6,7 +6,7 @@ Home opens to the current season. Fans can check the next session, the latest re
 
 ## Project status
 
-The React and Express starter apps are ready to run. The first feature milestone is opening a completed 2026 Grand Prix from the Calendar and seeing its results and circuit map.
+The Calendar opens on the 2026 season and links to race pages with the published classification. The Canadian Grand Prix includes the first circuit map.
 
 ## Getting started
 

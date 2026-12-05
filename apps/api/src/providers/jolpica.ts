@@ -21,11 +21,10 @@ type JolpicaRace = {
   };
 };
 
-// type definitions for the Jolpica API calendar response
-type JolpicaCalendarResponse = {
+type JolpicaRacesResponse<TRace> = {
   MRData?: {
     RaceTable?: {
-      Races?: JolpicaRace[];
+      Races?: TRace[];
     };
   };
 };
@@ -45,12 +44,11 @@ export type CalendarRace = {
   };
 };
 
-// This function accepts a year.
-export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
-  const url = new URL(`${year}/races/`, BASE_URL);
+// fetch races from the Jolpica API and return them as an array of TRace objects. This function is generic and can be used to fetch different types of race data from the API.
+async function fetchJolpicaRaces<TRace>(path: string): Promise<TRace[]> {
+  const url = new URL(path, BASE_URL);
   url.searchParams.set("limit", "100");
 
-  // fetch the calendar data from the Jolpica API
   const response = await fetch(url, {
     headers: {
       Accept: "application/json",
@@ -59,23 +57,24 @@ export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
     signal: AbortSignal.timeout(8000),
   });
 
-  // check if the response is ok, if not throw an error
   if (!response.ok) {
-    throw new Error(
-      `Jolpica calendar request failed (HTTP ${response.status})`,
-    );
+    throw new Error(`Jolpica request failed (HTTP ${response.status})`);
   }
 
-  // parse the response as json and cast it to the JolpicaCalendarResponse type
-  const data = (await response.json()) as JolpicaCalendarResponse | null;
+  const data = (await response.json()) as JolpicaRacesResponse<TRace> | null;
   const races = data?.MRData?.RaceTable?.Races;
 
-  // check if the races array is valid, if not throw an error
   if (!Array.isArray(races)) {
-    throw new Error("Jolpica returned an invalid calendar response");
+    throw new Error("Jolpica returned an invalid race response");
   }
 
-  // map the Jolpica race data to our CalendarRace type and return it
+  return races;
+}
+
+// fetch the race calendar for a given season year from the Jolpica API and map it to our app's CalendarRace shape
+export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
+  const races = await fetchJolpicaRaces<JolpicaRace>(`${year}/races/`);
+
   return races.map((race) => ({
     season: Number(race.season),
     round: Number(race.round),
@@ -89,4 +88,64 @@ export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
       country: race.Circuit.Location.country,
     },
   }));
+}
+
+type JolpicaResult = {
+  position: string;
+  positionText: string;
+  grid?: string | null;
+  laps?: string | null;
+  points: string;
+  status?: string | null;
+  Driver: {
+    driverId: string;
+    givenName: string;
+    familyName: string;
+  };
+  Constructor?: { name: string } | null;
+};
+
+export type RaceResult = {
+  position: number;
+  positionText: string;
+  gridPosition: number | null;
+  lapsCompleted: number | null;
+  points: number;
+  status: string | null;
+  driverId: string;
+  driverName: string;
+  teamName: string | null;
+};
+
+export async function getRaceResults(
+  year: number,
+  round: number,
+): Promise<RaceResult[]> {
+  const [race] = await fetchJolpicaRaces<{ Results: JolpicaResult[] }>(
+    `${year}/${round}/results/`,
+  );
+
+  if (!race) {
+    return [];
+  }
+
+  if (!Array.isArray(race.Results)) {
+    throw new Error("Jolpica returned an invalid race classification");
+  }
+
+  return race.Results.map((result) => {
+    const grid = Number(result.grid);
+
+    return {
+      position: Number(result.position),
+      positionText: result.positionText,
+      gridPosition: grid > 0 ? grid : null,
+      lapsCompleted: result.laps ? Number(result.laps) : null,
+      points: Number(result.points),
+      status: result.status ?? null,
+      driverId: result.Driver.driverId,
+      driverName: `${result.Driver.givenName} ${result.Driver.familyName}`,
+      teamName: result.Constructor?.name ?? null,
+    };
+  });
 }
