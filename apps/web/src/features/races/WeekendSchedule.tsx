@@ -1,22 +1,34 @@
 import { formatRaceDate, type RaceSession } from "../../lib/race-api";
 
-export function WeekendSchedule({ sessions }: { sessions: RaceSession[] }) {
+type Props = {
+  sessions: RaceSession[];
+  activeId: string;
+  onSelect: (session: RaceSession) => void;
+};
+
+export function WeekendSchedule({ sessions, activeId, onSelect }: Props) {
   return (
-    <section className="mt-10" aria-labelledby="weekend-schedule-title">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="weekend-schedule-title" className="text-2xl font-bold tracking-tight">Weekend schedule</h2>
-        <span className="text-sm text-muted">Times in UTC</span>
+    <section aria-labelledby="weekend-schedule-title">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="weekend-schedule-title" className="text-base font-bold">Weekend schedule</h2>
+        <span className="text-xs text-muted">UTC</span>
       </div>
-      <ol className="mt-4 divide-y divide-divider rounded-xl border border-divider bg-panel">
+      <ol className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
         {sessions.map((session) => (
-          <li key={session.name} className="grid gap-1 px-4 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-baseline sm:gap-4">
-            <span className="font-semibold">{session.name}</span>
-            <time dateTime={session.date} className="text-sm text-muted">{formatRaceDate(session.date)}</time>
-            {session.timeUtc ? (
-              <time dateTime={session.date + "T" + session.timeUtc} className="font-mono text-sm text-cream">
-                {session.timeUtc.slice(0, 5)}
-              </time>
-            ) : <span className="text-sm text-muted">Time unavailable</span>}
+          <li key={session.id}>
+            <button
+              type="button"
+              aria-pressed={session.id === activeId}
+              aria-controls="weekend-results"
+              onClick={() => onSelect(session)}
+              className="grid min-h-11 w-full gap-1 rounded-md border border-divider bg-panel px-3 py-2 text-left hover:border-coral aria-pressed:border-coral aria-pressed:text-coral"
+            >
+              <span className="text-sm font-semibold">{session.name}</span>
+              <span className="text-xs text-muted">
+                {formatRaceDate(session.date)}
+                {session.timeUtc ? " · " + session.timeUtc.slice(0, 5) : ""}
+              </span>
+            </button>
           </li>
         ))}
       </ol>

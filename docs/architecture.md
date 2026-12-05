@@ -19,6 +19,7 @@ A route or scheduled job calls the relevant feature service. Provider failures a
 | `GET /api/v1/seasons/:year/races` | Calendar, session times, and race status |
 | `GET /api/v1/seasons/:year/standings` | Driver and constructor standings |
 | `GET /api/v1/races/:year/:round` | Race detail, classification, and available analysis |
+| `GET /api/v1/races/:year/:round/sessions/:sessionId/results` | Published practice, qualifying, or sprint results and timing availability |
 | `GET /api/v1/races/:year/:round/debrief` | Published recap or its availability |
 
 Use season and round for shareable race URLs. Keep OpenF1 session keys and circuit asset IDs as provider-specific identifiers. When a dataset is unavailable, expose that separately from the valid race and its results.

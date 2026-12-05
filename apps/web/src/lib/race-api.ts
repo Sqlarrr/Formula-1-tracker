@@ -55,3 +55,31 @@ const raceDate = new Intl.DateTimeFormat("en-CA", {
 export function formatRaceDate(date: string) {
   return raceDate.format(new Date(`${date}T00:00:00Z`));
 }
+
+export type WeekendSessionResults = {
+  session: RaceSession;
+  status: "available" | "pending" | "unavailable";
+  results: {
+    driverNumber: number;
+    driverName: string;
+    teamName: string | null;
+    position: number | null;
+    bestLapSeconds: number | null;
+    phaseTimes: (number | null)[] | null;
+    gapToLeader: number | string | null;
+    points: number | null;
+    status: string | null;
+  }[];
+};
+
+export function formatLap(seconds: number | null) {
+  if (seconds === null) return "—";
+  const millis = Math.round(seconds * 1000);
+  const remainder = ((millis % 60_000) / 1000).toFixed(3).padStart(6, "0");
+  return `${Math.floor(millis / 60_000)}:${remainder}`;
+}
+
+export function formatGap(gap: number | string | null) {
+  if (gap === null) return "—";
+  return typeof gap === "number" ? `+${gap.toFixed(3)}s` : gap;
+}
