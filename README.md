@@ -6,7 +6,7 @@ Home opens to the current season. Fans can check the next session, the latest re
 
 ## Project status
 
-The Calendar opens on the 2026 season and links to race pages with the published classification. The Canadian Grand Prix includes the first circuit map.
+The Calendar opens on the current published season and lets visitors browse previous seasons. Race pages show the weekend schedule where available and the published classification. The 2026 Canadian Grand Prix includes the first circuit map.
 
 ## Getting started
 

@@ -1,9 +1,16 @@
+export type RaceSession = {
+  name: string;
+  date: string;
+  timeUtc: string | null;
+};
+
 export type CalendarRace = {
   season: number;
   round: number;
   name: string;
   date: string;
   timeUtc: string | null;
+  sessions: RaceSession[];
   circuit: {
     id: string;
     name: string;

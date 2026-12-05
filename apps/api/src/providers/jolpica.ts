@@ -5,12 +5,21 @@ const BASE_URL = "https://api.jolpi.ca/ergast/f1/";
 
 // type definitions for the Jolpica API response
 // we will use these fields to read from one upstream race.
+type JolpicaSession = { date: string; time?: string | null };
+
 type JolpicaRace = {
   season: string;
   round: string;
   raceName: string;
   date: string;
   time?: string | null; // time could be absent as we might have missing data from older races/seasons.
+  FirstPractice?: JolpicaSession | null;
+  SecondPractice?: JolpicaSession | null;
+  ThirdPractice?: JolpicaSession | null;
+  SprintShootout?: JolpicaSession | null;
+  SprintQualifying?: JolpicaSession | null;
+  Sprint?: JolpicaSession | null;
+  Qualifying?: JolpicaSession | null;
   Circuit: {
     circuitId: string;
     circuitName: string;
@@ -29,6 +38,12 @@ type JolpicaRacesResponse<TRace> = {
   };
 };
 
+type RaceSession = {
+  name: string;
+  date: string;
+  timeUtc: string | null;
+};
+
 // This will consist of the shape our app will use to represent a race in the calendar. We will map the Jolpica response to this shape.
 export type CalendarRace = {
   season: number;
@@ -36,6 +51,7 @@ export type CalendarRace = {
   name: string;
   date: string;
   timeUtc: string | null;
+  sessions: RaceSession[];
   circuit: {
     id: string;
     name: string;
@@ -104,6 +120,29 @@ export async function getAvailableSeasons(): Promise<number[]> {
   return [...seasons].sort((left, right) => right - left);
 }
 
+const weekendSessions = [
+  ["FirstPractice", "Practice 1"],
+  ["SecondPractice", "Practice 2"],
+  ["ThirdPractice", "Practice 3"],
+  ["SprintShootout", "Sprint Shootout"],
+  ["SprintQualifying", "Sprint Qualifying"],
+  ["Sprint", "Sprint"],
+  ["Qualifying", "Qualifying"],
+] as const;
+
+function getWeekendSessions(race: JolpicaRace): RaceSession[] {
+  const sessions = weekendSessions.flatMap(([key, name]) => {
+    const session = race[key];
+    return session?.date ? [{ name, date: session.date, timeUtc: session.time ?? null }] : [];
+  });
+  const main: RaceSession = { name: "Race", date: race.date, timeUtc: race.time ?? null };
+
+  return [...sessions, main].sort((left, right) => (
+    left.date.localeCompare(right.date) ||
+    (left.timeUtc ?? "99").localeCompare(right.timeUtc ?? "99")
+  ));
+}
+
 // fetch the race calendar for a given season year from the Jolpica API and map it to our app's CalendarRace shape
 export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
   const races = await fetchJolpicaRaces<JolpicaRace>(`${year}/races/`);
@@ -114,6 +153,7 @@ export async function getSeasonCalendar(year: number): Promise<CalendarRace[]> {
     name: race.raceName,
     date: race.date,
     timeUtc: race.time ?? null,
+    sessions: getWeekendSessions(race),
     circuit: {
       id: race.Circuit.circuitId,
       name: race.Circuit.circuitName,

@@ -3,6 +3,7 @@ import { CircuitMap } from "../../components/CircuitMap";
 import { RequestError } from "../../components/RequestError";
 import { formatRaceDate, type RaceDetail } from "../../lib/race-api";
 import { useApiResource } from "../../lib/use-api-resource";
+import { WeekendSchedule } from "./WeekendSchedule";
 
 export function RacePage() {
   const { year = "", round = "" } = useParams();
@@ -26,6 +27,8 @@ export function RacePage() {
 }
 
 function RaceOverview({ detail: { race, results } }: { detail: RaceDetail }) {
+  const schedule = race.sessions.length > 1 && <WeekendSchedule sessions={race.sessions} />;
+
   return (
     <>
       <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:gap-10">
@@ -46,6 +49,7 @@ function RaceOverview({ detail: { race, results } }: { detail: RaceDetail }) {
         <CircuitMap circuitId={race.circuit.id} circuitName={race.circuit.name} season={race.season} />
       </header>
 
+      {results.length === 0 && schedule}
       <section className="mt-10" aria-labelledby="classification-title">
         <h2 id="classification-title" className="text-2xl font-bold tracking-tight">Race classification</h2>
         {results.length === 0 ? (
@@ -85,6 +89,7 @@ function RaceOverview({ detail: { race, results } }: { detail: RaceDetail }) {
           </div>
         )}
       </section>
+      {results.length > 0 && schedule}
     </>
   );
 }
