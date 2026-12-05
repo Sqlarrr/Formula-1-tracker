@@ -44,10 +44,12 @@ export type CalendarRace = {
   };
 };
 
-// fetch races from the Jolpica API and return them as an array of TRace objects. This function is generic and can be used to fetch different types of race data from the API.
-async function fetchJolpicaRaces<TRace>(path: string): Promise<TRace[]> {
+const PAGE_SIZE = 100;
+
+async function fetchJolpicaJson<T>(path: string, offset = 0): Promise<T | null> {
   const url = new URL(path, BASE_URL);
-  url.searchParams.set("limit", "100");
+  url.searchParams.set("limit", String(PAGE_SIZE));
+  url.searchParams.set("offset", String(offset));
 
   const response = await fetch(url, {
     headers: {
@@ -61,7 +63,11 @@ async function fetchJolpicaRaces<TRace>(path: string): Promise<TRace[]> {
     throw new Error(`Jolpica request failed (HTTP ${response.status})`);
   }
 
-  const data = (await response.json()) as JolpicaRacesResponse<TRace> | null;
+  return (await response.json()) as T | null;
+}
+
+async function fetchJolpicaRaces<TRace>(path: string): Promise<TRace[]> {
+  const data = await fetchJolpicaJson<JolpicaRacesResponse<TRace>>(path);
   const races = data?.MRData?.RaceTable?.Races;
 
   if (!Array.isArray(races)) {
@@ -69,6 +75,33 @@ async function fetchJolpicaRaces<TRace>(path: string): Promise<TRace[]> {
   }
 
   return races;
+}
+
+type JolpicaSeasonsResponse = {
+  MRData?: { SeasonTable?: { Seasons?: { season: string }[] } };
+};
+
+export async function getAvailableSeasons(): Promise<number[]> {
+  const seasons = new Set<number>();
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const data = await fetchJolpicaJson<JolpicaSeasonsResponse>("seasons/", offset);
+    const page = data?.MRData?.SeasonTable?.Seasons;
+    if (!Array.isArray(page)) {
+      throw new Error("Jolpica returned an invalid season list");
+    }
+
+    for (const entry of page) {
+      if (!/^[1-9]\d{3}$/.test(entry.season)) {
+        throw new Error("Jolpica returned an invalid season year");
+      }
+      seasons.add(Number(entry.season));
+    }
+
+    if (page.length < PAGE_SIZE) break;
+  }
+
+  return [...seasons].sort((left, right) => right - left);
 }
 
 // fetch the race calendar for a given season year from the Jolpica API and map it to our app's CalendarRace shape

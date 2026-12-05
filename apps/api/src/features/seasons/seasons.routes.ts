@@ -1,9 +1,27 @@
 // imports for the express router and the getSeasonCalendar function from the Jolpica provider
 import { Router } from "express";
-import { getSeasonCalendar } from "../../providers/jolpica.ts";
+import { getAvailableSeasons, getSeasonCalendar } from "../../providers/jolpica.ts";
 
 // create a new express router for the seasons routes
 export const seasonsRouter = Router();
+
+seasonsRouter.get("/", async (_request, response) => {
+  try {
+    const seasons = await getAvailableSeasons();
+    const currentYear = new Date().getUTCFullYear();
+    const defaultSeason = seasons.find((year) => year <= currentYear) ?? seasons.at(-1);
+
+    if (defaultSeason === undefined) {
+      response.status(503).json({ error: "No race seasons are available yet." });
+      return;
+    }
+
+    response.json({ defaultSeason, seasons });
+  } catch (error) {
+    console.error("Failed to load the list of seasons:", error);
+    response.status(502).json({ error: "The season list is temporarily unavailable." });
+  }
+});
 
 // GET /:year/races route handler to fetch the race calendar for a given season year
 seasonsRouter.get("/:year/races", async (request, response) => {
