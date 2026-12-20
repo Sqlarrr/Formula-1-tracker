@@ -1,40 +1,55 @@
 # Formula 1 Tracker
 
-Formula 1 Tracker is a full-season dashboard for following race weekends, checking championship standings, and understanding what happened after a Grand Prix. It revamps the original coursework tracker as a standalone full-stack portfolio project.
+Formula 1 Tracker gives fans one place to browse Grand Prix calendars, check when each session starts, and look up results from a race weekend. I started the tracker as a college coursework project and rebuilt it as a full-stack TypeScript app for my portfolio.
 
-Home opens to the current season. Fans can check the next session, the latest result, and the championship leaders without opening multiple pages. The Calendar is the entry point for any Grand Prix. Completed races get results, as much analysis as the available data supports, and a published AI debrief when eligible. The 2026 season and older seasons remain browsable.
+## What you can do
 
-## Project status
+- Browse the current published season, the 2026 calendar, and older seasons available from Jolpica.
+- Open a Grand Prix to see its circuit, weekend schedule in UTC, and race classification. The classification shows finishing positions and gaps where the data supports them.
+- Select a practice, qualifying, or sprint session to see its published results when OpenF1 has coverage. The app shows when results are pending or unavailable. OpenF1 session results are supported from 2023 onward.
+- See the Circuit Gilles Villeneuve outline on the 2026 Canadian Grand Prix page.
 
-The Calendar opens on the current published season and lets visitors browse previous seasons. Race pages show the weekend schedule where available and the published classification. The 2026 Canadian Grand Prix includes the first circuit map.
+## Run locally
 
-## Getting started
-
-Use Node.js 22.18 or newer on the 22.x release line, or Node.js 24 and newer.
+Use Node.js 22.18 or later in the 22.x series, or Node.js 24 or later. The app needs an internet connection to load race data. Local development uses public data endpoints and requires no API keys.
 
 ```sh
+git clone https://github.com/Sqlarrr/Formula-1-tracker.git
+cd Formula-1-tracker
 npm ci
 ```
 
-Run each app in its own terminal from the repository root.
+Start the API and the web app in separate terminals from the repository root.
 
 ```sh
+# Terminal 1
 npm run dev:api
+
+# Terminal 2
 npm run dev:web
 ```
 
-Open [the frontend](http://localhost:5173). Its development server proxies API requests to Express on port 3001. Use the [health endpoint](http://localhost:5173/api/health) to check the connection.
+Open [the calendar](http://localhost:5173). Select **2026**, open the **Canadian Grand Prix**, and choose a session in the weekend schedule. Vite proxies `/api` requests to Express on port `3001`. Check [API health](http://localhost:5173/api/health) if the web app cannot load data.
 
-Run `npm run typecheck` or `npm run build` from the repository root to check both workspaces.
+```sh
+npm run typecheck
+npm run build
+```
 
-## Documentation
+## How it works
+
+The React frontend uses TypeScript, React Router, Vite, and Tailwind CSS. The Node.js and Express API combines data from [Jolpica F1](https://github.com/jolpica/jolpica-f1) for calendars and race classifications with [OpenF1](https://openf1.org/) for individual session results.
+
+Race links use a season and round. The API matches Jolpica weekends to OpenF1 meetings by country and race date, then identifies the selected session within that meeting. If it cannot identify a unique match, the page marks the session results as unavailable.
 
 | Read | What it covers |
 | --- | --- |
-| [Architecture](docs/architecture.md) | React, the Express REST API, SQLite, provider boundaries, and the proposed code layout |
-| [Season tracker](docs/features/season-tracker.md) | Home, Calendar, Drivers, Constructors, and race-weekend updates |
-| [Race detail and circuit maps](docs/features/race-detail.md) | Results, historical data coverage, strategy views, and the animated SVG circuit design |
-| [AI race debriefs](docs/features/ai-debriefs.md) | Evidence, automatic publishing, and historical backfill |
-| [Roadmap](docs/roadmap.md) | Build order, future ideas, and decisions to record as the project grows |
+| [Architecture](docs/architecture.md) | App structure and provider design |
+| [Season tracker](docs/features/season-tracker.md) | Calendar and planned championship views |
+| [Race details and circuit maps](docs/features/race-detail.md) | Race pages, data coverage, and map plans |
+| [AI race debriefs](docs/features/ai-debriefs.md) | Proposed post-race analysis and publishing flow |
+| [Roadmap](docs/roadmap.md) | Planned features and build order |
 
-Future feature proposals belong in the roadmap. Once a feature is ready to build, give it a short spec under `docs/features/` and link it here.
+## Attribution
+
+The Montréal circuit outline was created by Jules Roy for F1DB and is used under CC BY 4.0. I rotated and restyled it for the race page. [Original outline](https://github.com/f1db/f1db/blob/main/src/assets/circuits/black-outline/montreal-6.svg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
